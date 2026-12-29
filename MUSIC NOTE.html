@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>MUSIC NOTE</title>
+<meta name="claude:search" content="A dark, red-neon music streaming and lyrical video site. Play demo tracks with animated lyrics, search songs and artists, like tracks, open playlists and try adding your own videos.">
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;800&family=Kaushan+Script&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#09070a;--panel:#141015;--line:#2a2027;--red:#e3132f;--glow:#ff3b55;--text:#f6eef0;--mute:#a7979d;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box;margin:0}body{background:var(--bg);color:var(--text);font:15px/1.5 Outfit,system-ui,sans-serif;padding-bottom:110px}
+a{color:inherit;text-decoration:none}button,input,select,textarea{font:inherit;color:inherit}button{cursor:pointer;background:none;border:0}
+:focus-visible{outline:2px solid var(--glow);outline-offset:2px}
+nav{position:fixed;top:env(safe-area-inset-top,0px);bottom:96px;left:0;width:210px;overflow:auto;padding:18px 12px;border-right:1px solid var(--line)}
+.logo{font-weight:800;font-size:21px;display:block;margin-bottom:4px}.logo b{color:var(--glow)}.tag{color:var(--mute);font-size:12px;margin-bottom:16px}
+nav a.l{display:block;padding:8px 14px;border-radius:10px}nav a.on{background:linear-gradient(90deg,var(--red),#5c0814)}
+main{margin-left:210px;padding:18px 24px}
+.search{width:min(420px,100%);background:var(--panel);border:1px solid var(--line);border-radius:30px;padding:10px 18px;margin-bottom:16px}
+.hero{border-radius:16px;min-height:290px;padding:32px;display:flex;flex-direction:column;justify-content:center;align-items:flex-end;text-align:right;background:radial-gradient(circle at 26% 42%,#ff5a4d 0 70px,#b30d25 110px,transparent 230px),linear-gradient(120deg,#2a0309,#12040d 55%,#0b1030)}
+.hero h1{font:400 clamp(28px,4vw,50px)/1.25 'Kaushan Script',cursive;max-width:14ch;text-shadow:0 0 22px var(--red)}.hero p{margin:10px 0 18px}
+.btn{display:inline-block;background:var(--red);padding:9px 20px;border-radius:30px;font-weight:600;margin:4px}.btn.alt{background:#fff;color:#14070a}
+h2{font-size:22px;margin:28px 0 12px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:14px}
+.card{text-align:left;min-width:0}.art{aspect-ratio:1;border-radius:12px;display:flex;align-items:end;justify-content:space-between;padding:10px;font:22px 'Kaushan Script',cursive;transition:transform .2s,box-shadow .2s;background-size:cover}
+.vid .art{aspect-ratio:16/9}.card:hover .art{transform:translateY(-4px);box-shadow:0 8px 24px #e3132f55}
+.card small,.row small{color:var(--mute);display:block}
+.rows{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:8px}
+.row{display:flex;gap:12px;align-items:center}.row .art{width:48px;flex:none;font-size:0;padding:0}.row button.p{flex:1;display:flex;gap:12px;align-items:center;text-align:left}
+#stage{display:none;position:relative;aspect-ratio:16/9;max-height:62vh;width:100%;border-radius:14px;overflow:hidden;background:#000}
+#stage.show{display:block}#stage video,#lyr{position:absolute;inset:0;width:100%;height:100%}
+#lyr{display:flex;align-items:center;justify-content:center;text-align:center;padding:6%;font:clamp(20px,3.6vw,44px)/1.5 'Kaushan Script',cursive;text-shadow:0 0 18px var(--glow)}
+footer{position:fixed;bottom:0;left:0;right:0;background:#100c10;border-top:1px solid var(--line);padding:10px 18px calc(10px + env(safe-area-inset-bottom,0px));display:grid;grid-template-columns:1fr 2fr 1fr;gap:12px;align-items:center}
+.ctl{display:flex;justify-content:center;align-items:center;gap:14px}#pp{background:var(--red);width:42px;height:42px;border-radius:50%}
+.on-t{color:var(--glow)}input[type=range]{accent-color:var(--red);width:100%}
+form{display:grid;gap:10px;max-width:520px}form input,form select,form textarea{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:9px;width:100%}
+.note{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:12px;margin:10px 0;color:var(--mute)}
+@media(max-width:720px){nav{position:static;width:auto;display:flex;gap:4px;border:0;padding:10px;overflow-x:auto;white-space:nowrap}.tag{display:none}main{margin:0;padding:12px}footer{grid-template-columns:1fr;gap:4px}#vol{display:none}body{padding-bottom:180px}.hero{min-height:240px;padding:20px}}
+</style></head><body>
+<nav id="nav"></nav>
+<main><input class="search" id="q" type="search" placeholder="Search songs or artists" aria-label="Search songs or artists">
+<div id="stage"><video id="v" playsinline></video><div id="lyr"></div></div><div id="view"></div></main>
+<footer>
+<div id="now">Pick a song to start</div>
+<div><div class="ctl"><button id="sh" aria-label="Shuffle">🔀</button><button id="pv" aria-label="Previous">⏮</button><button id="pp" aria-label="Play or pause">▶</button><button id="nx" aria-label="Next">⏭</button><button id="rp" aria-label="Repeat one">🔁</button></div>
+<div class="ctl"><span id="ct">0:00</span><input id="seek" type="range" max="1000" value="0" aria-label="Seek"><span id="dt">0:00</span></div></div>
+<div class="ctl" id="vol">🔊<input id="vr" type="range" max="100" value="60" aria-label="Volume"></div>
+</footer>
+<script>
+const $=s=>document.querySelector(s),V=$('#v');
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const mk=(id,title,artist,album,genre,h,lines)=>({id,title,artist,album,genre,h,lines,dur:48,date:'Demo',desc:'Demo track with original sample lyrics.'});
+const demo=[
+mk('d1','Crimson Sky','Aarav Sen','Night Letters','Romantic',350,['The sky turns red above your street','I hum the words I never said','Stay until the city sleeps','Every beat has a story']),
+mk('d2','Paper Rain','Mira Kapoor','Monsoon Room','Sad',220,['Paper boats and window rain','I kept your song on low','Some goodbyes arrive too slow','Every beat has a story']),
+mk('d3','Midnight Chai','The Low Lamps','Terrace Tapes','Lo-Fi',28,['Two cups cooling on the floor','Old radio, soft and warm','Nothing to do but breathe','Every beat has a story']),
+mk('d4','Dil Ki Raah','Kabir Rao','Raaste','Bollywood',320,['Raahon mein teri roshni','Dil ne suni ik dhun nayi','Tu saath chale to ghar lage','Har dhun ki ek kahani']),
+mk('d5','Neon Heart','Nyra','Afterglow','Love',285,['Neon on your silver sleeve','Dance before the lights go out','I would choose this night again','Every beat has a story']),
+mk('d6','Slow Tide','Mira Kapoor','Monsoon Room','Chill',190,['Slow tide, easy air','Leave the heavy things out there','Float a while with me','Every beat has a story'])];
+const lists={'Romantic Vibes':'Romantic','Sad Songs':'Sad','Love Hits':'Love','Chill Music':'Chill','Lo-Fi Beats':'Lo-Fi','Trending Hits':'','Bollywood Hits':'Bollywood'};
+const load=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))||d}catch(e){return d}},save=(k,x)=>{try{localStorage.setItem(k,JSON.stringify(x))}catch(e){}};
+let mine=[],likes=load('likes',[]),recent=load('recent',[]),cur=null,playing=false,t=0,shuf=false,rep=false,queue=[],db,ac,gain,beat=0;
+const all=()=>[...mine,...demo],get=id=>all().find(s=>s.id===id);
+const idb=()=>new Promise(r=>{try{const q=indexedDB.open('mn',1);q.onupgradeneeded=()=>q.result.createObjectStore('s',{keyPath:'id'});q.onsuccess=()=>r(q.result);q.onerror=()=>r(null)}catch(e){r(null)}});
+const art=s=>s.thumbUrl?`background-image:url(${s.thumbUrl})`:`background:radial-gradient(circle at 70% 30%,hsl(${s.h} 95% 62%),hsl(${s.h} 80% 22%) 45%,#0c060a)`;
+const clock=x=>Math.floor(x/60)+':'+String(Math.floor(x%60)).padStart(2,'0');
+const cards=(a,vid)=>a.length?`<div class="grid">${a.map(s=>`<a class="card ${vid?'vid':''}" href="#watch-${s.id}" data-play="${s.id}"><div class="art" style="${art(s)}"><span>▶</span>${vid?`<small>${clock(s.dur)}</small>`:''}</div><b>${esc(s.title)}</b><small>${esc(s.artist)}${vid?', '+esc(s.date):''}</small></a>`).join('')}</div>`:'<p class="note">Nothing here yet. Play or like a song and it will show up.</p>';
+const rows=a=>`<div class="rows">${a.map((s,i)=>`<div class="row"><span>${i+1}</span><button class="p" data-play="${s.id}"><span class="art" style="${art(s)}"></span><span><b>${esc(s.title)}</b><small>${esc(s.artist)}</small></span></button><button data-like="${s.id}" aria-label="Like">${likes.includes(s.id)?'❤️':'🤍'}</button></div>`).join('')}</div>`;
+const mixes=()=>`<div class="grid">${Object.keys(lists).map((n,i)=>`<a class="card" href="#list-${i}"><div class="art" style="${art({h:(i*53+340)%360})}">${n}</div></a>`).join('')}</div>`;
+const group=k=>[...new Set(all().map(s=>s[k]))].map(n=>`<h2>${esc(n)}</h2>${cards(all().filter(s=>s[k]===n))}`).join('');
+const H=(t,x)=>`<h2>${t}</h2>${x}`;
+const pages={
+home:()=>`<section class="hero"><h1>Feel Every Beat, Live Every Lyric.</h1><p>Discover music. Experience lyrics. Feel the moment.</p><div><a class="btn alt" href="#explore">Explore music</a><a class="btn" href="#watch-${all()[0].id}" data-play="${all()[0].id}">Watch latest video</a></div></section>`+H('Latest lyrical videos',cards(all().slice(0,4),1))+H('Recently played',cards(recent.map(get).filter(Boolean)))+H('Trending now 🔥',rows(demo))+H('Made for you',mixes()),
+explore:()=>H('Explore',cards(all()))+H('Playlists',mixes()),
+videos:()=>H('Lyrical videos',cards(all(),1)),
+playlists:()=>H('Playlists',mixes()),
+artists:()=>group('artist'),albums:()=>group('album'),
+liked:()=>H('Liked songs',cards(likes.map(get).filter(Boolean))),
+recent:()=>H('Recently played',cards(recent.map(get).filter(Boolean))),
+library:()=>pages.liked()+pages.recent()+H('Your uploads',cards(mine,1)),
+about:()=>H('About MUSIC NOTE','<p>Every Beat Has a Story. A home for lyrical videos and the songs behind them.</p>'),
+contact:()=>H('Contact us','<p class="note">Add your email address or social links here. A message form needs the live backend.</p>'),
+admin:()=>H('Upload music',`<p class="note">Test mode: uploads stay in this browser only. Visitors cannot see them, and there is no admin login until Supabase is connected.</p><form id="up"><label>Video file<input name="video" type="file" accept="video/*"></label><label>Thumbnail<input name="thumb" type="file" accept="image/*"></label><input name="title" placeholder="Song title" aria-label="Song title" required><input name="artist" placeholder="Artist name" aria-label="Artist name" required><input name="album" placeholder="Album name" aria-label="Album name"><select name="genre" aria-label="Genre">${['Romantic','Sad','Love','Chill','Lo-Fi','Bollywood'].map(g=>`<option>${g}</option>`).join('')}</select><textarea name="desc" placeholder="Description" aria-label="Description"></textarea><input type="hidden" name="id"><button class="btn">Publish</button><p id="msg" role="status"></p></form>`)+H('Your videos',mine.map(s=>`<p class="note">${esc(s.title)} <button data-edit="${s.id}">Edit</button> <button data-del="${s.id}">Delete</button></p>`).join('')||'<p class="note">No uploads yet.</p>')};
+const menu=[['home','Home'],['explore','Explore'],['videos','Lyrical videos'],['library','Your library'],['playlists','Playlists'],['artists','Artists'],['albums','Albums'],['recent','Recently played'],['liked','Liked songs'],['admin','Upload music'],['about','About'],['contact','Contact us']];
+function render(){const r=location.hash.slice(1)||'home',q=$('#q').value.trim().toLowerCase(),w=r.startsWith('watch-')&&get(r.slice(6));
+$('#nav').innerHTML='<a class="logo" href="#home">♪ MUSIC <b>NOTE</b></a><p class="tag">Every Beat Has a Story.</p>'+menu.map(([k,n])=>`<a class="l ${r===k?'on':''}" href="#${k}">${n}</a>`).join('');
+$('#stage').classList.toggle('show',!!w&&!q);let h;
+if(q){const f=all().filter(s=>(s.title+' '+s.artist).toLowerCase().includes(q));h=H('Search results',f.length?rows(f):'<p class="note">No match. Try another song or artist.</p>')}
+else if(w){h=H(esc(w.title),`<p>${esc(w.artist)}, ${esc(w.album)} (${esc(w.genre)})</p><p>${esc(w.desc)}</p><button class="btn" data-like="${w.id}">${likes.includes(w.id)?'Liked ❤️':'Like'}</button><button class="btn" id="share">Share</button><button class="btn" id="fs">Fullscreen</button>`)+H('Related videos',cards(all().filter(s=>s!==w).slice(0,4),1))}
+else if(r.startsWith('list-')){const n=Object.keys(lists)[r.slice(5)]||'Trending Hits',g=lists[n];h=H(n,rows(all().filter(s=>!g||s.genre===g)))}
+else h=(pages[r]||pages.home)();
+$('#view').innerHTML=h}
+function note(){if(!playing||!cur||cur.url)return;const o=ac.createOscillator(),g=ac.createGain();o.type='triangle';o.frequency.value=[220,261.6,329.6,392,329.6,261.6][beat++%6]*(1+(cur.h%5)/10);g.gain.setValueAtTime(.12,ac.currentTime);g.gain.exponentialRampToValueAtTime(.001,ac.currentTime+.55);o.connect(g).connect(gain);o.start();o.stop(ac.currentTime+.6)}
+function ui(){const d=cur?cur.dur:0;$('#pp').textContent=playing?'⏸':'▶';$('#ct').textContent=clock(t);$('#dt').textContent=clock(d);$('#seek').value=d?t/d*1000:0;
+if(cur&&!cur.url)$('#lyr').textContent=cur.lines[Math.min(3,Math.floor(t/d*4))]}
+function now(){$('#now').innerHTML=`<a href="#watch-${cur.id}"><b>${esc(cur.title)}</b></a><br><small>${esc(cur.artist)}</small> <button data-like="${cur.id}" aria-label="Like">${likes.includes(cur.id)?'❤️':'🤍'}</button>`}
+function setPlay(p){playing=p&&!!cur;if(cur&&cur.url){playing?V.play().catch(()=>{playing=false;ui()}):V.pause()}ui()}
+function play(id){const s=get(id);if(!s)return;if(!ac){ac=new AudioContext();gain=ac.createGain();gain.connect(ac.destination);setInterval(note,600)}ac.resume();gain.gain.value=$('#vr').value/100;
+cur=s;t=0;V.pause();if(s.url){V.src=s.url;V.style.display='';$('#lyr').style.display='none'}else{V.removeAttribute('src');V.style.display='none';$('#lyr').style.display='';$('#lyr').style.background=art(s).slice(11)}
+recent=[id,...recent.filter(x=>x!==id)].slice(0,8);save('recent',recent);now();setPlay(true)}
+function step(d){const a=all();let i=a.indexOf(cur);i=shuf?(i+1+Math.floor(Math.random()*(a.length-1)))%a.length:(i+d+a.length)%a.length;play(a[i].id);if(location.hash.startsWith('#watch-'))location.hash='watch-'+a[i].id}
+const ended=()=>rep?play(cur.id):step(1);
+setInterval(()=>{if(playing&&!cur.url){t+=.25;t>=cur.dur?ended():ui()}},250);
+V.ontimeupdate=()=>{if(cur&&cur.url){t=V.currentTime;cur.dur=V.duration||cur.dur;ui()}};V.onended=ended;
+$('#pp').onclick=()=>cur?setPlay(!playing):play(all()[0].id);$('#nx').onclick=()=>step(1);$('#pv').onclick=()=>step(-1);
+$('#sh').onclick=e=>{shuf=!shuf;e.currentTarget.style.background=shuf?'#e3132f':''};$('#rp').onclick=e=>{rep=!rep;e.currentTarget.style.background=rep?'#e3132f':''};
+$('#seek').oninput=e=>{if(!cur)return;t=e.target.value/1000*cur.dur;if(cur.url)V.currentTime=t;ui()};
+$('#vr').oninput=e=>{V.volume=e.target.value/100;if(gain)gain.gain.value=V.volume};V.volume=.6;
+$('#q').oninput=render;onhashchange=()=>{$('#q').value='';render();scrollTo(0,0)};
+document.addEventListener('click',async e=>{const c=s=>e.target.closest(s);let x;
+if(x=c('[data-like]')){const id=x.dataset.like;likes=likes.includes(id)?likes.filter(i=>i!==id):[...likes,id];save('likes',likes);render();if(cur)now()}
+else if(x=c('[data-play]'))play(x.dataset.play);
+else if(c('#share')){try{await navigator.clipboard.writeText(location.href);c('#share').textContent='Link copied'}catch(_){c('#share').textContent='Copy the address bar link'}}
+else if(c('#fs'))$('#stage').requestFullscreen?.();
+else if(x=c('[data-edit]')){const s=get(x.dataset.edit),f=$('#up');['id','title','artist','album','genre','desc'].forEach(k=>f.elements[k].value=s[k]);f.scrollIntoView()}
+else if(x=c('[data-del]')){if(x.textContent!=='Confirm delete'){x.textContent='Confirm delete';return}const id=x.dataset.del;mine=mine.filter(s=>s.id!==id);db?.transaction('s','readwrite').objectStore('s').delete(id);if(cur?.id===id){setPlay(false);cur=null;$('#now').textContent='Pick a song to start';ui()}render()}});
+const urls=s=>{if(s.video)s.url=URL.createObjectURL(s.video);if(s.thumb)s.thumbUrl=URL.createObjectURL(s.thumb);return s};
+document.addEventListener('submit',e=>{e.preventDefault();const d=new FormData(e.target),o=Object.fromEntries(d),old=mine.find(s=>s.id===o.id),video=o.video.size?o.video:old?.video;
+if(!video){$('#msg').textContent='Choose a video file to publish.';return}
+const s={...o,id:old?o.id:'u'+Date.now(),video,thumb:o.thumb.size?o.thumb:old?.thumb,album:o.album||'Singles',h:345,dur:old?.dur||0,lines:[],date:old?.date||new Date().toLocaleDateString()};
+const keep={...s};urls(s);mine=[s,...mine.filter(m=>m.id!==s.id)];
+const fail=()=>alertMsg('Added for now, but this browser could not save it.');const alertMsg=m=>{const n=$('#msg');if(n)n.textContent=m};
+render();alertMsg('Published');try{const tx=db.transaction('s','readwrite');tx.objectStore('s').put(keep);tx.onerror=fail}catch(_){fail()}});
+render();
+idb().then(d=>{db=d;if(!d)return;const q=d.transaction('s').objectStore('s').getAll();q.onsuccess=()=>{mine=q.result.reverse().map(urls);render()}});
+</script></body></html>
